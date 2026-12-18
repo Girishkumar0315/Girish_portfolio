@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
+import { MotionConfig } from 'framer-motion';
 import { LaunchingAnimation } from './components/LaunchingAnimation';
 import { HeroSection } from './components/HeroSection';
 import { MarqueeSection } from './components/MarqueeSection';
@@ -12,19 +13,19 @@ import { ContactSection } from './components/ContactSection';
 
 export default function App() {
   const [isLaunching, setIsLaunching] = useState(true);
+  const [isIntroOpening, setIsIntroOpening] = useState(false);
 
   useEffect(() => {
     const lenis = new Lenis({
-      duration: 1.2,
+      duration: 1.35,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
-      wheelMultiplier: 1.0,
-      touchMultiplier: 1.6,
+      wheelMultiplier: 0.95,
+      touchMultiplier: 1.5,
     });
 
     (window as unknown as { lenis?: Lenis }).lenis = lenis;
 
-    // Pause scroll while launch animation is playing
     if (isLaunching) {
       lenis.stop();
       document.body.style.overflow = 'hidden';
@@ -46,14 +47,19 @@ export default function App() {
     };
   }, []);
 
-  const handleLaunchComplete = () => {
+  const handleOpeningStart = useCallback(() => {
+    setIsIntroOpening(true);
+  }, []);
+
+  const handleLaunchComplete = useCallback(() => {
+    setIsIntroOpening(true);
     setIsLaunching(false);
     document.body.style.overflow = '';
     const lenisInstance = (window as unknown as { lenis?: Lenis }).lenis;
     if (lenisInstance) {
       lenisInstance.start();
     }
-  };
+  }, []);
 
   useEffect(() => {
     const lenisInstance = (window as unknown as { lenis?: Lenis }).lenis;
@@ -63,54 +69,66 @@ export default function App() {
     }
   }, [isLaunching]);
 
-  // Safety fallback: ensure scroll is always restored within 3.5 seconds
+  // Safety fallback tied to each launch/replay cycle
   useEffect(() => {
+    if (!isLaunching) return;
     const fallbackTimer = setTimeout(() => {
       handleLaunchComplete();
-    }, 3500);
+    }, 4800);
     return () => clearTimeout(fallbackTimer);
-  }, []);
+  }, [isLaunching, handleLaunchComplete]);
 
-  const handleReplayIntro = () => {
-    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-    setIsLaunching(true);
-    document.body.style.overflow = 'hidden';
+  const handleReplayIntro = useCallback(() => {
     const lenisInstance = (window as unknown as { lenis?: Lenis }).lenis;
     if (lenisInstance) {
+      lenisInstance.scrollTo(0, { immediate: true });
       lenisInstance.stop();
+    } else {
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     }
-  };
+    setIsIntroOpening(false);
+    setIsLaunching(true);
+    document.body.style.overflow = 'hidden';
+  }, []);
 
   return (
-    <main
-      className="relative w-full bg-[#0C0C0C] text-[#D7E2EA] selection:bg-[#B600A8] selection:text-white"
-      style={{ overflowX: 'clip' }}
-    >
-      {/* LAUNCHING ANIMATION OVERLAY */}
-      {isLaunching && (
-        <LaunchingAnimation onComplete={handleLaunchComplete} />
-      )}
+    <MotionConfig reducedMotion="user">
+      <main
+        className="relative w-full bg-[#0C0C0C] text-[#D7E2EA] selection:bg-[#B600A8] selection:text-white"
+        style={{ overflowX: 'clip' }}
+      >
+        {/* LAUNCHING ANIMATION OVERLAY */}
+        {isLaunching && (
+          <LaunchingAnimation
+            onOpeningStart={handleOpeningStart}
+            onComplete={handleLaunchComplete}
+          />
+        )}
 
-      {/* 1. HERO SECTION */}
-      <HeroSection onReplayIntro={handleReplayIntro} />
+        {/* 1. HERO SECTION */}
+        <HeroSection
+          onReplayIntro={handleReplayIntro}
+          isIntroOpening={isIntroOpening}
+        />
 
-      {/* 2. MARQUEE SECTION */}
-      <MarqueeSection />
+        {/* 2. MARQUEE SECTION */}
+        <MarqueeSection />
 
-      {/* 3. ABOUT SECTION */}
-      <AboutSection />
+        {/* 3. ABOUT SECTION */}
+        <AboutSection />
 
-      {/* 4. PROJECTS SECTION */}
-      <ProjectsSection />
+        {/* 4. PROJECTS SECTION */}
+        <ProjectsSection />
 
-      {/* 5. TRAINING SECTION */}
-      <TrainingSection />
+        {/* 5. TRAINING SECTION */}
+        <TrainingSection />
 
-      {/* 6. CERTIFICATES AND ACHIEVEMENTS SECTION */}
-      <CertificatesSection />
+        {/* 6. CERTIFICATES AND ACHIEVEMENTS SECTION */}
+        <CertificatesSection />
 
-      {/* 7. CONTACT SECTION & SOFT THANK YOU */}
-      <ContactSection />
-    </main>
+        {/* 7. CONTACT SECTION & SOFT THANK YOU */}
+        <ContactSection />
+      </main>
+    </MotionConfig>
   );
 }

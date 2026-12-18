@@ -98,10 +98,10 @@ export const CertificatesSection: React.FC = () => {
       {/* SECTION HEADER */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8">
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 26 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "50px" }}
-          transition={{ duration: 0.7, ease: [0.25, 0.1, 0.25, 1] }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
           className="text-center mb-16 sm:mb-20 md:mb-24"
         >
           <span className="text-xs uppercase tracking-widest text-[#646973] font-mono">
@@ -120,18 +120,18 @@ export const CertificatesSection: React.FC = () => {
           {items.map((item, index) => (
             <motion.div
               key={item.number}
-              initial={{ opacity: 0, y: 30 }}
+              initial={{ opacity: 0, y: 26 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "50px" }}
+              viewport={{ once: true, amount: 0.12 }}
               transition={{
-                duration: 0.7,
-                delay: index * 0.1,
-                ease: [0.25, 0.1, 0.25, 1],
+                duration: 0.75,
+                delay: index * 0.08,
+                ease: [0.16, 1, 0.3, 1],
               }}
               style={{
                 borderColor: 'rgba(12, 12, 12, 0.15)',
               }}
-              className={`flex flex-col lg:flex-row lg:items-center justify-between gap-6 lg:gap-10 border-t py-10 sm:py-12 md:py-14 transition-colors hover:bg-neutral-50/70 -mx-4 px-4 sm:-mx-6 sm:px-6 rounded-2xl ${
+              className={`flex flex-col lg:flex-row lg:items-center justify-between gap-6 lg:gap-10 border-t py-10 sm:py-12 md:py-14 transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-neutral-50/70 -mx-4 px-4 sm:-mx-6 sm:px-6 rounded-2xl ${
                 index === items.length - 1 ? 'border-b' : ''
               }`}
             >
@@ -230,22 +230,21 @@ export const CertificatesSection: React.FC = () => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
               onClick={() => setSelectedCert(null)}
               className="absolute inset-0 bg-black/85 backdrop-blur-xl cursor-pointer"
             />
 
             <motion.div
-              initial={{ opacity: 0, scale: 0.9, y: 32, rotateX: 5 }}
-              animate={{ opacity: 1, scale: 1, y: 0, rotateX: 0 }}
-              exit={{ opacity: 0, scale: 0.92, y: 20, filter: 'blur(8px)' }}
+              initial={{ opacity: 0, scale: 0.94, y: 24 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 14 }}
               transition={{
                 type: 'spring',
-                damping: 28,
-                stiffness: 260,
-                mass: 0.85
+                damping: 30,
+                stiffness: 300,
+                mass: 0.8
               }}
-              style={{ perspective: 1200 }}
               data-lenis-prevent="true"
               className="relative flex flex-col max-h-[92vh] sm:max-h-[88vh] w-full max-w-4xl rounded-[28px] sm:rounded-[36px] border-2 border-amber-400/40 bg-[#0C0C0C] text-white shadow-[0_25px_80px_rgba(0,0,0,0.95),0_0_50px_rgba(251,191,36,0.2)] text-left overflow-hidden z-10"
             >

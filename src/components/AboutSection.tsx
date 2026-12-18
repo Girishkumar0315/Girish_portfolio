@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { FadeIn } from './FadeIn';
 import { AnimatedText } from './AnimatedText';
 import { RESUME_INFO, SKILLS_DATA, EDUCATION_DATA } from '../data/portfolioData';
@@ -211,49 +212,57 @@ export const AboutSection: React.FC = () => {
         </div>
 
         {/* INLINE RESUME DISPLAY (Toggled via the Resume button, matching PDF format exactly) */}
-        {isInlineResumeOpen && (
-          <div className="mt-12 w-full flex flex-col items-center animate-in fade-in zoom-in-95 duration-300">
-            {/* Action toolbar above the PDF */}
-            <div className="mb-4 flex w-full max-w-[820px] items-center justify-between px-2 text-white">
-              <div className="flex items-center gap-2">
-                <FileText className="h-4 w-4 text-purple-400" />
-                <span className="text-xs sm:text-sm font-semibold tracking-wide">
-                  Batchu Girish Kumar — Resume (PDF View)
-                </span>
+        <AnimatePresence>
+          {isInlineResumeOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: 20, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 12, scale: 0.98 }}
+              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+              className="mt-12 w-full flex flex-col items-center"
+            >
+              {/* Action toolbar above the PDF */}
+              <div className="mb-4 flex w-full max-w-[820px] items-center justify-between px-2 text-white">
+                <div className="flex items-center gap-2">
+                  <FileText className="h-4 w-4 text-purple-400" />
+                  <span className="text-xs sm:text-sm font-semibold tracking-wide">
+                    Batchu Girish Kumar — Resume (PDF View)
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setIsResumeModalOpen(true)}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium text-white transition-all duration-200 hover:bg-white/20 active:scale-95 cursor-pointer"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">Fullscreen Modal</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => window.print()}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium text-white transition-all duration-200 hover:bg-white/20 active:scale-95 cursor-pointer"
+                  >
+                    <Printer className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">Print / Save PDF</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsInlineResumeOpen(false)}
+                    className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-xs font-medium text-white/80 transition-all duration-200 hover:bg-white/20 active:scale-95 cursor-pointer"
+                    title="Hide Resume"
+                  >
+                    <ChevronUp className="h-3.5 w-3.5" />
+                    <span>Hide</span>
+                  </button>
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setIsResumeModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium text-white transition-all hover:bg-white/20 active:scale-95 cursor-pointer"
-                >
-                  <ExternalLink className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">Fullscreen Modal</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => window.print()}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium text-white transition-all hover:bg-white/20 active:scale-95 cursor-pointer"
-                >
-                  <Printer className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">Print / Save PDF</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsInlineResumeOpen(false)}
-                  className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-xs font-medium text-white/80 transition-all hover:bg-white/20 active:scale-95 cursor-pointer"
-                  title="Hide Resume"
-                >
-                  <ChevronUp className="h-3.5 w-3.5" />
-                  <span>Hide</span>
-                </button>
-              </div>
-            </div>
 
-            {/* Pristine PDF Document Container */}
-            <ResumeDocument />
-          </div>
-        )}
+              {/* Pristine PDF Document Container */}
+              <ResumeDocument />
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       {/* MODAL RESUME VIEWER (Accessible in full screen with printable mode) */}

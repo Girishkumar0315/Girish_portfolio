@@ -1,34 +1,40 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { motion } from 'framer-motion';
 
 interface LaunchingAnimationProps {
+  onOpeningStart?: () => void;
   onComplete: () => void;
 }
 
-export const LaunchingAnimation: React.FC<LaunchingAnimationProps> = ({ onComplete }) => {
+const COLUMNS = [0, 1, 2, 3, 4];
+
+export const LaunchingAnimation: React.FC<LaunchingAnimationProps> = ({
+  onOpeningStart,
+  onComplete,
+}) => {
   const [isOpening, setIsOpening] = useState(false);
   const completedRef = useRef(false);
 
-  const openCurtain = () => {
+  const openAperture = useCallback(() => {
     if (completedRef.current) return;
     completedRef.current = true;
     setIsOpening(true);
+    onOpeningStart?.();
 
-    // Guaranteed unlock & unmount after transition completes
+    // Unmount cleanly only after the outermost black-glass blades finish clearing
     setTimeout(() => {
       onComplete();
-    }, 750);
-  };
+    }, 1180);
+  }, [onComplete, onOpeningStart]);
 
   useEffect(() => {
-    // 2.6s cinematic animation before parting from the middle
     const timer = setTimeout(() => {
-      openCurtain();
-    }, 2600);
+      openAperture();
+    }, 2450);
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
-        openCurtain();
+        openAperture();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -37,114 +43,120 @@ export const LaunchingAnimation: React.FC<LaunchingAnimationProps> = ({ onComple
       clearTimeout(timer);
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, []);
+  }, [openAperture]);
 
-  const firstWord = "BATCHU".split("");
-  const secondWord = "GIRISH".split("");
-  const thirdWord = "KUMAR".split("");
+  const firstWord = 'BATCHU'.split('');
+  const secondWord = 'GIRISH'.split('');
+  const thirdWord = 'KUMAR'.split('');
+
+  // Center-outward stagger for the 5 smoked black-glass panels
+  const getBladeExitConfig = (colIdx: number) => {
+    const distanceFromCenter = Math.abs(colIdx - 2);
+    const direction = colIdx % 2 === 0 ? '-103%' : '103%';
+    return {
+      y: direction,
+      delay: distanceFromCenter * 0.075,
+    };
+  };
 
   return (
     <div
       className={`fixed inset-0 z-[9999] select-none overflow-hidden ${
         isOpening ? 'pointer-events-none' : 'pointer-events-auto cursor-pointer'
       }`}
-      onClick={openCurtain}
+      onClick={openAperture}
+      aria-label="Portfolio launch intro — click or press Escape to enter"
     >
-      {/* SOFT AMBIENT RADIAL BLOOM (Pulsing behind the name) */}
-      <motion.div
-        animate={{
-          scale: [0.9, 1.2, 0.95],
-          opacity: [0.2, 0.45, 0.25],
-        }}
-        transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[350px] sm:w-[850px] sm:h-[500px] rounded-full bg-gradient-to-r from-[#00E676]/20 via-[#10F280]/20 to-[#00E676]/15 blur-[120px] pointer-events-none z-10"
-      />
+      {/* SMOKED BLACK GLASS 5-PANEL OPENING */}
+      <div className="absolute inset-0 z-20 grid grid-cols-5">
+        {COLUMNS.map((colIdx) => {
+          const exitCfg = getBladeExitConfig(colIdx);
+          return (
+            <motion.div
+              key={colIdx}
+              initial={{ y: '0%' }}
+              animate={
+                isOpening
+                  ? { y: exitCfg.y }
+                  : { y: '0%' }
+              }
+              transition={{
+                duration: 0.98,
+                delay: isOpening ? exitCfg.delay : 0,
+                ease: [0.76, 0, 0.24, 1],
+              }}
+              style={{
+                willChange: 'transform',
+                backfaceVisibility: 'hidden',
+                transform: 'translateZ(0)',
+              }}
+              className="relative h-full w-full bg-[#050508]/72 backdrop-blur-2xl border-r border-white/[0.06] last:border-r-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] overflow-hidden"
+            >
+              {/* Soft Smoked-Glass Specular Sheen */}
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/[0.045] via-transparent to-black/45" />
 
-      {/* TOP HALF SHUTTER - Slides UP from middle */}
-      <motion.div
-        initial={{ y: '0%' }}
-        animate={isOpening ? { y: '-101%' } : { y: '0%' }}
-        transition={{
-          duration: 0.75,
-          ease: [0.77, 0, 0.175, 1], // Cinematic high-inertia curve
-        }}
-        className="absolute top-0 left-0 right-0 h-1/2 bg-[#060608] z-20 overflow-hidden flex flex-col justify-end"
-        style={{ willChange: 'transform' }}
-      >
-        {/* Glowing Horizon Seam Border */}
-        <motion.div
-          initial={{ scaleX: 0, opacity: 0 }}
-          animate={{ scaleX: 1, opacity: 1 }}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="w-full h-[2px] bg-gradient-to-r from-transparent via-[#00E676] to-transparent shadow-[0_0_20px_#00E676]"
-        />
-      </motion.div>
+              {/* Frosted Glass Leading Edge Highlight while parting */}
+              <div
+                className={`pointer-events-none absolute inset-x-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/35 to-transparent transition-opacity duration-300 ${
+                  isOpening ? 'opacity-100' : 'opacity-0'
+                } ${colIdx % 2 === 0 ? 'bottom-0' : 'top-0'}`}
+              />
+            </motion.div>
+          );
+        })}
+      </div>
 
-      {/* BOTTOM HALF SHUTTER - Slides DOWN from middle */}
-      <motion.div
-        initial={{ y: '0%' }}
-        animate={isOpening ? { y: '101%' } : { y: '0%' }}
-        transition={{
-          duration: 0.75,
-          ease: [0.77, 0, 0.175, 1],
-        }}
-        className="absolute bottom-0 left-0 right-0 h-1/2 bg-[#060608] z-20 overflow-hidden flex flex-col justify-start"
-        style={{ willChange: 'transform' }}
-      >
-        {/* Glowing Horizon Seam Border */}
-        <motion.div
-          initial={{ scaleX: 0, opacity: 0 }}
-          animate={{ scaleX: 1, opacity: 1 }}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="w-full h-[2px] bg-gradient-to-r from-transparent via-[#00E676] to-transparent shadow-[0_0_20px_#00E676]"
-        />
-      </motion.div>
-
-      {/* CENTER STAGE: CLEAN KINETIC TYPOGRAPHY */}
-      <div className="absolute inset-0 z-30 flex flex-col items-center justify-center p-6 text-center pointer-events-none">
+      {/* CENTER STAGE: CLEAN SEAM-EMERGING KINETIC TYPOGRAPHY */}
+      <div className="absolute inset-0 z-40 flex flex-col items-center justify-center p-6 text-center pointer-events-none">
         <motion.div
           animate={
             isOpening
-              ? { scale: 1.1, opacity: 0, filter: 'blur(12px)' }
-              : { scale: 1, opacity: 1, filter: 'blur(0px)' }
+              ? { scale: 1.035, opacity: 0, y: -10 }
+              : { scale: 1, opacity: 1, y: 0 }
           }
-          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.58, ease: [0.22, 1, 0.36, 1] }}
+          style={{
+            willChange: 'transform, opacity',
+            backfaceVisibility: 'hidden',
+          }}
           className="flex flex-col items-center justify-center"
         >
-          {/* Main Title: BATCHU GIRISH */}
+          {/* UPPER LINE: BATCHU GIRISH — rises smoothly above the center seam */}
           <div className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl xl:text-9xl font-black uppercase tracking-tight font-['Kanit',sans-serif] leading-none text-center flex flex-wrap items-center justify-center gap-x-4 sm:gap-x-7">
-            {/* FIRST WORD: BATCHU */}
+            {/* BATCHU */}
             <span className="flex overflow-hidden py-1">
               {firstWord.map((letter, index) => (
                 <motion.span
                   key={`bw-${index}`}
-                  initial={{ y: '120%', opacity: 0, filter: 'blur(8px)', rotateX: -45 }}
-                  animate={{ y: '0%', opacity: 1, filter: 'blur(0px)', rotateX: 0 }}
+                  initial={{ y: '115%', opacity: 0 }}
+                  animate={{ y: '0%', opacity: 1 }}
                   transition={{
-                    duration: 0.7,
-                    delay: 0.1 + index * 0.035,
-                    ease: [0.16, 1, 0.3, 1],
+                    duration: 0.85,
+                    delay: 0.1 + index * 0.032,
+                    ease: [0.22, 1, 0.36, 1],
                   }}
-                  className="inline-block text-white drop-shadow-[0_4px_24px_rgba(255,255,255,0.3)]"
+                  style={{ willChange: 'transform, opacity' }}
+                  className="inline-block text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.45)]"
                 >
                   {letter}
                 </motion.span>
               ))}
             </span>
 
-            {/* SECOND WORD: GIRISH */}
+            {/* GIRISH */}
             <span className="flex overflow-hidden py-1">
               {secondWord.map((letter, index) => (
                 <motion.span
                   key={`gw-${index}`}
-                  initial={{ y: '120%', opacity: 0, filter: 'blur(8px)', rotateX: -45 }}
-                  animate={{ y: '0%', opacity: 1, filter: 'blur(0px)', rotateX: 0 }}
+                  initial={{ y: '115%', opacity: 0 }}
+                  animate={{ y: '0%', opacity: 1 }}
                   transition={{
-                    duration: 0.75,
-                    delay: 0.32 + index * 0.035,
-                    ease: [0.16, 1, 0.3, 1],
+                    duration: 0.85,
+                    delay: 0.28 + index * 0.032,
+                    ease: [0.22, 1, 0.36, 1],
                   }}
-                  className="inline-block text-[#00E676] drop-shadow-[0_0_30px_rgba(0,230,118,0.6)]"
+                  style={{ willChange: 'transform, opacity' }}
+                  className="inline-block text-[#00E676] drop-shadow-[0_0_24px_rgba(0,230,118,0.35)]"
                 >
                   {letter}
                 </motion.span>
@@ -152,28 +164,38 @@ export const LaunchingAnimation: React.FC<LaunchingAnimationProps> = ({ onComple
             </span>
           </div>
 
-          {/* THE SINGLE LINE BETWEEN BATCHU GIRISH AND KUMAR */}
-          <motion.div
-            initial={{ scaleX: 0, opacity: 0 }}
-            animate={{ scaleX: [0, 1.2, 1], opacity: [0, 1, 0.85] }}
-            transition={{ duration: 0.9, delay: 0.45, ease: [0.16, 1, 0.3, 1] }}
-            className="my-3 sm:my-5 md:my-6 w-48 sm:w-80 md:w-96 h-[2px] bg-gradient-to-r from-transparent via-[#00E676] to-transparent shadow-[0_0_22px_#00E676]"
-          />
+          {/* CENTER HORIZON SEAM WITH SILKY LIGHT SWEEP */}
+          <div className="relative my-3 sm:my-5 md:my-6 w-52 sm:w-80 md:w-[26rem] h-[2px] overflow-hidden">
+            <motion.div
+              initial={{ scaleX: 0, opacity: 0 }}
+              animate={{ scaleX: 1, opacity: 1 }}
+              transition={{ duration: 0.95, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              style={{ willChange: 'transform, opacity' }}
+              className="w-full h-full bg-gradient-to-r from-transparent via-[#00E676] to-transparent"
+            />
+            <motion.div
+              initial={{ x: '-100%', opacity: 0 }}
+              animate={{ x: '220%', opacity: [0, 1, 0] }}
+              transition={{ duration: 1.25, delay: 0.55, ease: [0.22, 1, 0.36, 1] }}
+              className="absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white to-transparent"
+            />
+          </div>
 
-          {/* THIRD WORD: KUMAR */}
+          {/* LOWER LINE: KUMAR — unfolds smoothly downward from the center seam */}
           <div className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl xl:text-9xl font-black uppercase tracking-tight font-['Kanit',sans-serif] leading-none text-center flex items-center justify-center">
             <span className="flex overflow-hidden py-1">
               {thirdWord.map((letter, index) => (
                 <motion.span
                   key={`kw-${index}`}
-                  initial={{ y: '120%', opacity: 0, filter: 'blur(8px)', rotateX: -45 }}
-                  animate={{ y: '0%', opacity: 1, filter: 'blur(0px)', rotateX: 0 }}
+                  initial={{ y: '-115%', opacity: 0 }}
+                  animate={{ y: '0%', opacity: 1 }}
                   transition={{
-                    duration: 0.75,
-                    delay: 0.54 + index * 0.035,
-                    ease: [0.16, 1, 0.3, 1],
+                    duration: 0.85,
+                    delay: 0.45 + index * 0.035,
+                    ease: [0.22, 1, 0.36, 1],
                   }}
-                  className="inline-block bg-gradient-to-r from-[#00E676] via-white to-white bg-clip-text text-transparent drop-shadow-[0_0_24px_rgba(0,230,118,0.4)]"
+                  style={{ willChange: 'transform, opacity' }}
+                  className="inline-block bg-gradient-to-r from-[#00E676] via-white to-white bg-clip-text text-transparent"
                 >
                   {letter}
                 </motion.span>
@@ -181,13 +203,12 @@ export const LaunchingAnimation: React.FC<LaunchingAnimationProps> = ({ onComple
             </span>
           </div>
 
-          {/* SPECIALIZATION & CREDENTIALS: First B.Tech CSE, Data Science, and after that Data Analyst */}
-          <div className="mt-4 sm:mt-6 flex flex-col items-center gap-2.5 select-none">
-            {/* 1. First: B.Tech CSE, Data Science */}
+          {/* SPECIALIZATION & CREDENTIALS (Exact details preserved) */}
+          <div className="mt-5 sm:mt-7 flex flex-col items-center gap-2.5 select-none">
             <motion.div
-              initial={{ opacity: 0, y: 15 }}
+              initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.7, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.75, delay: 0.68, ease: [0.22, 1, 0.36, 1] }}
               className="flex items-center gap-2 text-xs sm:text-sm font-mono tracking-widest uppercase text-white/90 font-semibold"
             >
               <span>B.Tech CSE</span>
@@ -195,12 +216,11 @@ export const LaunchingAnimation: React.FC<LaunchingAnimationProps> = ({ onComple
               <span>Data Science</span>
             </motion.div>
 
-            {/* 2. After that: Data Analyst */}
             <motion.div
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.95, ease: [0.16, 1, 0.3, 1] }}
-              className="inline-flex items-center px-4 py-1 rounded-full bg-[#00E676]/10 border border-[#00E676]/30 text-xs sm:text-sm font-mono tracking-widest uppercase text-[#00E676] font-bold drop-shadow-[0_0_15px_rgba(0,230,118,0.5)]"
+              initial={{ opacity: 0, y: 10, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.75, delay: 0.88, ease: [0.22, 1, 0.36, 1] }}
+              className="inline-flex items-center px-4 py-1 rounded-full bg-[#00E676]/10 border border-[#00E676]/30 backdrop-blur-md text-xs sm:text-sm font-mono tracking-widest uppercase text-[#00E676] font-bold"
             >
               <span>Data Analyst</span>
             </motion.div>

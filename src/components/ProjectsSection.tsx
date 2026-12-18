@@ -35,9 +35,20 @@ export const ProjectsSection: React.FC = () => {
   const scrollToCard = (index: number) => {
     const el = cardRefs.current[index];
     if (el) {
-      const yOffset = -90;
-      const y = el.getBoundingClientRect().top + window.pageYOffset + yOffset;
-      window.scrollTo({ top: y, behavior: 'smooth' });
+      const lenis = (window as unknown as {
+        lenis?: { scrollTo: (t: Element | number, opts?: object) => void };
+      }).lenis;
+      if (lenis) {
+        lenis.scrollTo(el, {
+          offset: -90,
+          duration: 1.25,
+          easing: (t: number) => 1 - Math.pow(1 - t, 4),
+        });
+      } else {
+        const yOffset = -90;
+        const y = el.getBoundingClientRect().top + window.pageYOffset + yOffset;
+        window.scrollTo({ top: y, behavior: 'smooth' });
+      }
     }
   };
 
@@ -112,7 +123,7 @@ export const ProjectsSection: React.FC = () => {
               className="w-full origin-top transition-all duration-300 group"
             >
               {/* Card wrapper with hover elevation & green illumination */}
-              <div className="relative w-full rounded-[28px] sm:rounded-[38px] md:rounded-[44px] transition-transform duration-200 hover:-translate-y-2.5 hover:z-50 shadow-[0_-22px_48px_rgba(0,0,0,0.95)]">
+              <div className="relative w-full rounded-[28px] sm:rounded-[38px] md:rounded-[44px] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-2 hover:z-50 shadow-[0_-22px_48px_rgba(0,0,0,0.95)]">
                 <ProjectCardContent
                   project={project}
                   onOpenModal={(proj) => setSelectedProject(proj)}
@@ -144,22 +155,21 @@ export const ProjectsSection: React.FC = () => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
               onClick={() => setSelectedProject(null)}
               className="absolute inset-0 bg-black/85 backdrop-blur-xl cursor-pointer"
             />
 
             <motion.div
-              initial={{ opacity: 0, scale: 0.9, y: 35, rotateX: 5 }}
-              animate={{ opacity: 1, scale: 1, y: 0, rotateX: 0 }}
-              exit={{ opacity: 0, scale: 0.92, y: 20, filter: 'blur(8px)' }}
+              initial={{ opacity: 0, scale: 0.94, y: 24 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 14 }}
               transition={{
                 type: 'spring',
-                damping: 28,
-                stiffness: 260,
-                mass: 0.85
+                damping: 30,
+                stiffness: 300,
+                mass: 0.8
               }}
-              style={{ perspective: 1200 }}
               data-lenis-prevent="true"
               className="relative flex flex-col max-h-[92vh] sm:max-h-[88vh] w-full max-w-3xl rounded-[28px] sm:rounded-[36px] border-2 border-[#00E676]/45 bg-[#0C0C0C] shadow-[0_25px_80px_rgba(0,0,0,0.95),0_0_50px_rgba(0,230,118,0.15)] text-left overflow-hidden z-10"
             >

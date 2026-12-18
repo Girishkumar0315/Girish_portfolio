@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { motion, useScroll, useTransform, MotionValue } from 'framer-motion';
+import { motion, useScroll, useTransform, useSpring, MotionValue } from 'framer-motion';
 import { GraduationCap, Calendar, MapPin, Award } from 'lucide-react';
 import { EducationItem } from '../types';
 
@@ -20,16 +20,14 @@ interface CharacterProps {
 }
 
 const Character: React.FC<CharacterProps> = ({ char, progress, range }) => {
-  const opacity = useTransform(progress, range, [0.3, 1]);
+  const opacity = useTransform(progress, range, [0.28, 1]);
 
   return (
     <span className="relative inline-block">
-      {/* Invisible placeholder for exact layout dimensions */}
       <span className="opacity-0 select-none">{char}</span>
-      {/* Absolute positioned animated character */}
       <motion.span
         style={{ opacity }}
-        className="absolute top-0 left-0 transition-opacity"
+        className="absolute top-0 left-0"
       >
         {char}
       </motion.span>
@@ -119,7 +117,7 @@ const AnimatedPill: React.FC<{
         borderColor,
         backgroundColor,
       }}
-      className="inline-flex items-center justify-center rounded-full border px-4 py-1.5 sm:px-5 sm:py-2 text-xs sm:text-sm font-medium text-white shadow-sm transition-transform duration-200 hover:scale-105 active:scale-95 cursor-default select-none"
+      className="inline-flex items-center justify-center rounded-full border px-4 py-1.5 sm:px-5 sm:py-2 text-xs sm:text-sm font-medium text-white shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-105 active:scale-95 cursor-default select-none"
     >
       {skill.split('').map((char, i) => {
         const charIndex = startIndex + i;
@@ -160,16 +158,15 @@ const AnimatedEduCard: React.FC<{
   const cardStart = cardStartIndex / totalChars;
   const cardEnd = Math.min(1, (cardStartIndex + totalCardChars) / totalChars);
 
-  // Distinct theme per card for visual hierarchy
   const isPrimaryCard = cardIndex === 0;
 
   const targetBorderColor = isPrimaryCard
-    ? 'rgba(56, 189, 248, 0.55)' // Cyan/Sky blue accent for B.Tech
-    : 'rgba(168, 85, 247, 0.55)'; // Purple/Violet accent for Diploma
+    ? 'rgba(56, 189, 248, 0.55)'
+    : 'rgba(168, 85, 247, 0.55)';
 
   const targetBgColor = isPrimaryCard
-    ? 'rgba(15, 23, 38, 0.92)' // Deep navy slate
-    : 'rgba(24, 18, 38, 0.92)'; // Deep obsidian violet
+    ? 'rgba(15, 23, 38, 0.92)'
+    : 'rgba(24, 18, 38, 0.92)';
 
   const borderColor = useTransform(
     progress,
@@ -192,7 +189,6 @@ const AnimatedEduCard: React.FC<{
     ]
   );
 
-  // Section internal starting points
   let currentIdx = cardStartIndex;
   const instStart = currentIdx;
   currentIdx += item.institution.length + 1;
@@ -211,14 +207,13 @@ const AnimatedEduCard: React.FC<{
         borderColor,
         backgroundColor,
       }}
-      className={`group relative flex flex-col justify-between rounded-2xl border p-4 sm:p-5 text-left backdrop-blur-md transition-all duration-300 ${
+      className={`group relative flex flex-col justify-between rounded-2xl border p-4 sm:p-5 text-left backdrop-blur-md transition-[box-shadow,transform] duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 ${
         isPrimaryCard
-          ? 'hover:shadow-[0_8px_30px_rgba(56,189,248,0.2)] hover:border-sky-500/60'
-          : 'hover:shadow-[0_8px_30px_rgba(168,85,247,0.2)] hover:border-purple-500/60'
+          ? 'hover:shadow-[0_8px_30px_rgba(56,189,248,0.2)]'
+          : 'hover:shadow-[0_8px_30px_rgba(168,85,247,0.2)]'
       }`}
     >
       <div>
-        {/* Top line: Icon + Institution + Score */}
         <div className="flex items-start justify-between gap-3 mb-2.5">
           <div className="flex items-center gap-2.5 min-w-0">
             <motion.div
@@ -264,7 +259,6 @@ const AnimatedEduCard: React.FC<{
           )}
         </div>
 
-        {/* Degree & Field */}
         <div
           className={`text-xs sm:text-sm font-medium pl-10.5 mb-2 ${
             isPrimaryCard ? 'text-sky-200/90' : 'text-purple-200/90'
@@ -279,7 +273,6 @@ const AnimatedEduCard: React.FC<{
         </div>
       </div>
 
-      {/* Meta: Duration & Location */}
       <div className="flex items-center gap-3 text-[11px] sm:text-xs text-neutral-400 pl-10.5 pt-2 border-t border-white/5">
         <div className="flex items-center gap-1">
           <Calendar className="h-3 w-3 text-neutral-400" />
@@ -316,13 +309,17 @@ export const AnimatedText: React.FC<AnimatedTextProps> = ({
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Significantly reduced delay: starts immediately as the section approaches viewport and completes smoothly
   const { scrollYProgress } = useScroll({
     target: containerRef,
-    offset: ['start 0.98', 'end 0.45'],
+    offset: ['start 0.96', 'end 0.48'],
   });
 
-  // Calculate character totals
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 150,
+    damping: 30,
+    restDelta: 0.001,
+  });
+
   const bioWords = text.split(' ');
   const bioCharsCount = text.length;
 
@@ -357,7 +354,6 @@ export const AnimatedText: React.FC<AnimatedTextProps> = ({
     eduTitleCharsCount +
     eduItemsCharsCount;
 
-  // Running total tracking
   let currentTotalIndex = 0;
 
   return (
@@ -366,16 +362,15 @@ export const AnimatedText: React.FC<AnimatedTextProps> = ({
       id={id}
       className={`flex flex-col items-center w-full ${className}`}
     >
-      {/* 1. Bio Paragraph with Continuous Text Filling Animation */}
       <p className="leading-relaxed text-center font-medium text-[#D7E2EA] text-base sm:text-lg md:text-xl max-w-[580px]">
         {bioWords.map((word, index) => {
           const wordStartIndex = currentTotalIndex;
-          currentTotalIndex += word.length + 1; // +1 for the space
+          currentTotalIndex += word.length + 1;
           return (
             <Word
               key={index}
               word={word}
-              progress={scrollYProgress}
+              progress={smoothProgress}
               wordStartIndex={wordStartIndex}
               totalChars={totalChars}
             />
@@ -383,10 +378,8 @@ export const AnimatedText: React.FC<AnimatedTextProps> = ({
         })}
       </p>
 
-      {/* 2. Core Technologies Section continuing the filling animation */}
       {hasSkills && (
         <div className="mt-8 sm:mt-10 w-full flex flex-col items-center">
-          {/* Header with </> emblem and animated text */}
           <div className="flex items-center gap-2 mb-5">
             <span className="text-purple-400 font-mono font-bold text-sm sm:text-base select-none">
               &lt;/&gt;
@@ -399,7 +392,7 @@ export const AnimatedText: React.FC<AnimatedTextProps> = ({
                   <Word
                     key={wIdx}
                     word={word}
-                    progress={scrollYProgress}
+                    progress={smoothProgress}
                     wordStartIndex={wordStartIndex}
                     totalChars={totalChars}
                   />
@@ -408,7 +401,6 @@ export const AnimatedText: React.FC<AnimatedTextProps> = ({
             </span>
           </div>
 
-          {/* 3. The Core Technical Pills filling sequentially */}
           <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 max-w-3xl">
             {skills.map((skill, sIdx) => {
               const skillStartIndex = currentTotalIndex;
@@ -417,7 +409,7 @@ export const AnimatedText: React.FC<AnimatedTextProps> = ({
                 <AnimatedPill
                   key={sIdx}
                   skill={skill}
-                  progress={scrollYProgress}
+                  progress={smoothProgress}
                   startIndex={skillStartIndex}
                   totalChars={totalChars}
                 />
@@ -427,10 +419,8 @@ export const AnimatedText: React.FC<AnimatedTextProps> = ({
         </div>
       )}
 
-      {/* 3. Education Details Section continuing the filling animation */}
       {hasEducation && (
         <div className="mt-10 sm:mt-12 w-full flex flex-col items-center">
-          {/* Education Header with Cyan Graduation Cap Emblem */}
           <div className="flex items-center gap-2 mb-5">
             <GraduationCap className="h-4 w-4 text-cyan-400" />
             <span className="text-xs sm:text-sm font-bold uppercase tracking-wider text-white">
@@ -441,7 +431,7 @@ export const AnimatedText: React.FC<AnimatedTextProps> = ({
                   <Word
                     key={wIdx}
                     word={word}
-                    progress={scrollYProgress}
+                    progress={smoothProgress}
                     wordStartIndex={wordStartIndex}
                     totalChars={totalChars}
                   />
@@ -450,7 +440,6 @@ export const AnimatedText: React.FC<AnimatedTextProps> = ({
             </span>
           </div>
 
-          {/* Education Cards Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-3xl">
             {education.map((item, eIdx) => {
               const cardStartIndex = currentTotalIndex;
@@ -472,7 +461,7 @@ export const AnimatedText: React.FC<AnimatedTextProps> = ({
                   key={eIdx}
                   item={item}
                   cardIndex={eIdx}
-                  progress={scrollYProgress}
+                  progress={smoothProgress}
                   cardStartIndex={cardStartIndex}
                   totalChars={totalChars}
                 />

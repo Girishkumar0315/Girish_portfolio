@@ -29,9 +29,12 @@ export const TrainingSection: React.FC = () => {
         {/* MASTERCLASS TRAINING CARD */}
         <div className="max-w-3xl mx-auto w-full">
           {TRAINING_DATA.map((item, idx) => (
-            <div
+            <FadeIn
               key={idx}
-              className="relative flex flex-col justify-between rounded-[32px] border-2 border-white/10 bg-[#141414] p-6 sm:p-8 md:p-10 shadow-2xl overflow-hidden"
+              delay={0.1}
+              y={30}
+              duration={0.8}
+              className="relative flex flex-col justify-between rounded-[32px] border-2 border-white/10 bg-[#141414] p-6 sm:p-8 md:p-10 shadow-2xl overflow-hidden transition-colors duration-300 hover:border-white/20"
             >
               {/* Background glow accent */}
               <div className="absolute top-0 right-0 w-64 h-64 bg-[#7621B0]/15 rounded-full blur-3xl pointer-events-none" />
@@ -105,7 +108,7 @@ export const TrainingSection: React.FC = () => {
                   </span>
                 </div>
               </div>
-            </div>
+            </FadeIn>
           ))}
         </div>
       </div>

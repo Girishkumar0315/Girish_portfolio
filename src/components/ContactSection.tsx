@@ -111,7 +111,34 @@ export const ContactSection: React.FC = () => {
   };
 
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const lenis = (window as unknown as {
+      lenis?: { scrollTo: (t: number, opts?: object) => void };
+    }).lenis;
+    if (lenis) {
+      lenis.scrollTo(0, {
+        duration: 1.4,
+        easing: (t: number) => 1 - Math.pow(1 - t, 4),
+      });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const handleFooterAnchor = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    const target = document.querySelector(href);
+    if (!target) return;
+    e.preventDefault();
+    const lenis = (window as unknown as {
+      lenis?: { scrollTo: (t: Element | number, opts?: object) => void };
+    }).lenis;
+    if (lenis) {
+      lenis.scrollTo(target, {
+        duration: 1.35,
+        easing: (t: number) => 1 - Math.pow(1 - t, 4),
+      });
+    } else {
+      target.scrollIntoView({ behavior: 'smooth' });
+    }
   };
 
   return (
@@ -139,7 +166,7 @@ export const ContactSection: React.FC = () => {
         {/* 2-COLUMN CONTACT GRID: Direct details on Left, Message Form on Right */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 sm:gap-12 items-start">
           {/* LEFT: DIRECT CONTACT DETAILS */}
-          <div className="lg:col-span-5 flex flex-col gap-6">
+          <FadeIn delay={0.05} y={24} className="lg:col-span-5 flex flex-col gap-6">
             {/* Email Card with direct Compose & Copy options */}
             <div className="rounded-3xl border border-white/10 bg-[#141414] p-5 sm:p-6 transition-all duration-300 hover:border-[#B600A8]/70 flex flex-col gap-4">
               <div className="flex items-center gap-4">
@@ -256,11 +283,11 @@ export const ContactSection: React.FC = () => {
                 </p>
               </div>
             </a>
-          </div>
+          </FadeIn>
 
           {/* RIGHT: INTERACTIVE MESSAGE FORM */}
-          <div className="lg:col-span-7">
-            <div className="rounded-[36px] border-2 border-[#D7E2EA]/30 bg-[#141414] p-6 sm:p-8 md:p-10 shadow-2xl">
+          <FadeIn delay={0.14} y={24} className="lg:col-span-7">
+            <div className="rounded-[36px] border-2 border-[#D7E2EA]/30 bg-[#141414] p-6 sm:p-8 md:p-10 shadow-2xl transition-colors duration-300 hover:border-[#D7E2EA]/45">
               <h3 className="text-xl sm:text-2xl font-bold uppercase tracking-wide text-white">
                 Send a Message
               </h3>
@@ -405,11 +432,11 @@ export const ContactSection: React.FC = () => {
                 </form>
               )}
             </div>
-          </div>
+          </FadeIn>
         </div>
 
         {/* 5. THANK YOU BLOCK */}
-        <div className="mt-24 rounded-[40px] border border-white/10 bg-gradient-to-b from-[#141414] to-[#0A0A0A] p-8 sm:p-12 md:p-16 text-center relative overflow-hidden shadow-2xl">
+        <FadeIn delay={0.1} y={28} className="mt-24 rounded-[40px] border border-white/10 bg-gradient-to-b from-[#141414] to-[#0A0A0A] p-8 sm:p-12 md:p-16 text-center relative overflow-hidden shadow-2xl">
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-white/[0.03] rounded-full blur-3xl pointer-events-none" />
 
           <div className="relative z-10 max-w-3xl mx-auto flex flex-col items-center">
@@ -438,17 +465,17 @@ export const ContactSection: React.FC = () => {
               <ArrowUp className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5" />
             </button>
           </div>
-        </div>
+        </FadeIn>
 
         {/* BOTTOM FOOTER */}
         <footer className="mt-12 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-white/5 pt-8 text-xs text-[#BBCCD7]/50 font-mono">
           <p>© {new Date().getFullYear()} Batchu Girish Kumar. All rights reserved.</p>
           <div className="flex items-center gap-6">
-            <a href="#about" className="hover:text-white transition-colors">About</a>
-            <a href="#services" className="hover:text-white transition-colors">Services</a>
-            <a href="#projects" className="hover:text-white transition-colors">Projects</a>
-            <a href="#training" className="hover:text-white transition-colors">Training</a>
-            <a href="#contact" className="hover:text-white transition-colors">Contact</a>
+            <a href="#about" onClick={(e) => handleFooterAnchor(e, '#about')} className="hover:text-white transition-colors duration-200">About</a>
+            <a href="#projects" onClick={(e) => handleFooterAnchor(e, '#projects')} className="hover:text-white transition-colors duration-200">Projects</a>
+            <a href="#training" onClick={(e) => handleFooterAnchor(e, '#training')} className="hover:text-white transition-colors duration-200">Training</a>
+            <a href="#certificates" onClick={(e) => handleFooterAnchor(e, '#certificates')} className="hover:text-white transition-colors duration-200">Certificates</a>
+            <a href="#contact" onClick={(e) => handleFooterAnchor(e, '#contact')} className="hover:text-white transition-colors duration-200">Contact</a>
           </div>
         </footer>
       </div>

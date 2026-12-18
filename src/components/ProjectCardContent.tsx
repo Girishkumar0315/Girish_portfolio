@@ -99,7 +99,7 @@ export const ProjectCardContent: React.FC<ProjectCardContentProps> = ({
               alt={`${project.title} preview 1`}
               loading="lazy"
               referrerPolicy="no-referrer"
-              className="h-full w-full object-cover rounded-[20px] sm:rounded-[26px] transition-transform duration-700 group-hover/img:scale-108"
+              className="h-full w-full object-cover rounded-[20px] sm:rounded-[26px] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/img:scale-105"
             />
             {/* Shimmer Light Reflection Sweep */}
             <div className="absolute inset-0 -translate-x-full group-hover/img:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/15 to-transparent pointer-events-none" />
@@ -121,7 +121,7 @@ export const ProjectCardContent: React.FC<ProjectCardContentProps> = ({
               alt={`${project.title} preview 2`}
               loading="lazy"
               referrerPolicy="no-referrer"
-              className="h-full w-full object-cover rounded-[20px] sm:rounded-[26px] transition-transform duration-700 group-hover/img:scale-108"
+              className="h-full w-full object-cover rounded-[20px] sm:rounded-[26px] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/img:scale-105"
             />
             {/* Shimmer Light Reflection Sweep */}
             <div className="absolute inset-0 -translate-x-full group-hover/img:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/15 to-transparent pointer-events-none" />
@@ -144,7 +144,7 @@ export const ProjectCardContent: React.FC<ProjectCardContentProps> = ({
             alt={`${project.title} main showcase`}
             loading="lazy"
             referrerPolicy="no-referrer"
-            className="h-full w-full object-cover rounded-[20px] sm:rounded-[26px] transition-transform duration-700 group-hover/img:scale-108"
+            className="h-full w-full object-cover rounded-[20px] sm:rounded-[26px] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/img:scale-105"
           />
           {/* Shimmer Light Reflection Sweep */}
           <div className="absolute inset-0 -translate-x-full group-hover/img:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/15 to-transparent pointer-events-none" />
